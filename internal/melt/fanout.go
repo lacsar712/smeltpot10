@@ -13,7 +13,9 @@ func FanoutMark(targets []string, fn func(string) error) (done bool, err error) 
 		}
 	}
 	if first != nil {
-		return true, fmt.Errorf("%s fanout incomplete: %w", "smeltpot", first)
+		// 整批 Done 必须与支路结果对齐：只要有一座铁口报错，
+		// 该批就未全线出铁完成，Done 不能置真，否则值班会误判全线完成。
+		return false, fmt.Errorf("%s fanout incomplete: %w", "smeltpot", first)
 	}
 	return true, nil
 }
